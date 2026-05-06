@@ -1,57 +1,50 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import helmet from 'helmet';
-import cookieParser from 'cookie-parser';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  process.env.TZ = 'UTC';
-  // ─── Cookie Parser ─────────────────────────────────────────
-  app.use(cookieParser());
-
-  // ─── Seguridad HTTP ────────────────────────────────────────
-  app.use(
-    helmet({
-      contentSecurityPolicy: false, // evita romper Angular/React/Vue
-      crossOriginResourcePolicy: { policy: 'cross-origin' },
-    }),
-  );
-
-  // ─── CORS ──────────────────────────────────────────────────
-  app.enableCors({
-    origin: process.env.FRONTEND_URL,
-    credentials: true,
-  });
-
+  // Configuración global
   app.setGlobalPrefix('api');
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: {
-        enableImplicitConversion: true,
-      },
-    }),
-  );
+  app.useGlobalPipes(new ValidationPipe({
+    whitelist: true,
+    forbidNonWhitelisted: true,
+    transform: true,
+  }));
 
+  // ==================== SWAGGER CONFIG ====================
   const config = new DocumentBuilder()
     .setTitle('Afer Bolivia API')
-    .setDescription('Afer Bolivia API description')
-    .setVersion('1.0')
-    .addBearerAuth() // Access Token → @ApiBearerAuth() en los endpoints
-    .addCookieAuth('refresh_token') // Refresh Token → @ApiCookieAuth() en /auth/refresh
+    .setDescription('API REST oficial de Afer Bolivia - Gestión completa de usuarios, comercio y más.')
+    .setVersion('1.0.0')
+    .setContact('Afer Bolivia Soporte', 'https://aferbolivia.com', 'soporte@aferbolivia.com')
+    .addServer('http://localhost:3000', 'Desarrollo (Local)')
+    .addServer('https://api.aferbolivia.com', 'Producción')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Ingrese el token JWT',
+      },
+      'JWT-auth',
+    )
+    .addTag('Auth', 'Autenticación y registro de usuarios')
+    .addTag('Users', 'Gestión de usuarios del sistema')
+    .addTag('Roles', 'Roles y permisos')
     .build();
-  const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, documentFactory, {
-    swaggerOptions: { persistAuthorization: true },
+
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+    },
   });
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(3000);
+  console.log(`🚀 Servidor corriendo en: http://localhost:3000`);
+  console.log(`📄 Swagger UI: http://localhost:3000/api`);
 }
 bootstrap();
