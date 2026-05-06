@@ -1,0 +1,3323 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/docs/export": {
+      "get": {
+        "description": "\n    **Propósito:** Permite descargar la documentación completa de la API en diferentes formatos.\n    \n    **Formatos disponibles:**\n    - 📄 **PDF**: Documento formateado para impresión y presentación\n    - 📝 **Word (.docx)**: Documento editable para Microsoft Word\n    - 📋 **Markdown**: Formato para documentación técnica\n    - 📊 **HTML**: Página web interactiva\n    \n    **Contenido incluido:**\n    - Todos los endpoints con descripciones detalladas\n    - Ejemplos de request/response\n    - Casos de uso y errores comunes\n    - Validaciones y lógica de negocio\n    - Autenticación y permisos requeridos\n    \n    **Uso:**\n    1. Selecciona el formato deseado\n    2. Elige si incluir ejemplos (default: true)\n    3. Descarga el archivo generado\n    ",
+        "operationId": "DocumentationController_exportDocumentation",
+        "parameters": [
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "description": "Formato de exportación",
+            "examples": {
+              "pdf": {
+                "value": "pdf",
+                "summary": "📄 Documento PDF"
+              },
+              "word": {
+                "value": "docx",
+                "summary": "📝 Documento Word"
+              },
+              "markdown": {
+                "value": "markdown",
+                "summary": "📋 Archivo Markdown"
+              },
+              "html": {
+                "value": "html",
+                "summary": "🌊 Página HTML"
+              }
+            },
+            "schema": {
+              "enum": [
+                "pdf",
+                "docx",
+                "markdown",
+                "html"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeExamples",
+            "required": false,
+            "in": "query",
+            "description": "Incluir ejemplos en la documentación",
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "✅ Documentación exportada exitosamente",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "❌ Formato no soportado o parámetros inválidos"
+          }
+        },
+        "summary": "Exportar documentación completa de la API",
+        "tags": [
+          "Documentación"
+        ]
+      }
+    },
+    "/api/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Texto de búsqueda",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "deprecated"
+              ]
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "ID de la categoría",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandId",
+            "required": false,
+            "in": "query",
+            "description": "ID de la marca",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Orden de los resultados",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Campo por el cual ordenar",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "title",
+                "sku",
+                "slug",
+                "price",
+                "isFeatured",
+                "isNew",
+                "status",
+                "minStock",
+                "maxStock",
+                "currentStock",
+                "warrantyMonths",
+                "createdAt",
+                "updatedAt",
+                "brand",
+                "category"
+              ]
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "description": "Indica si se incluyen registros eliminados",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/products/{term}": {
+      "get": {
+        "operationId": "ProductsController_findOne",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/products/{id}": {
+      "patch": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_registerUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_loginUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refreshTokens",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "refresh_token": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/google": {
+      "get": {
+        "operationId": "AuthController_googleAuth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/google/callback": {
+      "get": {
+        "operationId": "AuthController_googleAuthRedirect",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/google/exchange": {
+      "post": {
+        "operationId": "AuthController_exchangeGoogleCode",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExchangeGoogleCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/verify-email": {
+      "get": {
+        "operationId": "AuthController_verifyEmail",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "query",
+            "description": "Código de verificación enviado al correo del usuario (6 caracteres)",
+            "schema": {
+              "example": "123456",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/resend-verification": {
+      "post": {
+        "operationId": "AuthController_resendVerification",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendVerificationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/update-password": {
+      "post": {
+        "operationId": "AuthController_updatePassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/private": {
+      "get": {
+        "operationId": "AuthController_testingPrivateRoute",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/auth/private3": {
+      "get": {
+        "operationId": "AuthController_testingPrivateRoute3",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/users": {
+      "post": {
+        "operationId": "UsersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Texto de búsqueda",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Estado del usuario",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "blocked"
+              ]
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "description": "ID del rol",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Orden de los resultados",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Campo por el cual ordenar",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "email",
+                "fullName",
+                "phone",
+                "gender",
+                "status",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "description": "Indica si se incluyen registros eliminados",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "operationId": "UsersController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_remove",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_updateUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_removeUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/users/{id}/access": {
+      "patch": {
+        "operationId": "UsersController_updateUserAccess",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserAccessDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/categories": {
+      "post": {
+        "operationId": "CategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      },
+      "get": {
+        "operationId": "CategoriesController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Texto de búsqueda",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "required": false,
+            "in": "query",
+            "description": "Nivel",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Estado",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "deprecated"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Orden de los resultados",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Campo por el cual ordenar",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "slug",
+                "level",
+                "order",
+                "status",
+                "createdAt",
+                "updatedAt",
+                "parent"
+              ]
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "description": "Indica si se incluyen registros eliminados",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/tree": {
+      "get": {
+        "operationId": "CategoriesController_findForest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/max-level": {
+      "get": {
+        "operationId": "CategoriesController_getMaxLevel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/{term}": {
+      "get": {
+        "operationId": "CategoriesController_findOne",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/reorder": {
+      "patch": {
+        "operationId": "CategoriesController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderCategoriesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/categories/{id}": {
+      "patch": {
+        "operationId": "CategoriesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoriesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Categories"
+        ]
+      }
+    },
+    "/api/files/{folder}": {
+      "post": {
+        "operationId": "FilesController_uploadImage",
+        "parameters": [
+          {
+            "name": "folder",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/files/{folder}/{imageName}": {
+      "get": {
+        "operationId": "FilesController_findImage",
+        "parameters": [
+          {
+            "name": "folder",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "imageName",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Files"
+        ]
+      }
+    },
+    "/api/brands": {
+      "post": {
+        "operationId": "BrandsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      },
+      "get": {
+        "operationId": "BrandsController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive",
+                "deprecated"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "slug",
+                "isFeatured",
+                "status",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      }
+    },
+    "/api/brands/{term}": {
+      "get": {
+        "operationId": "BrandsController_findOne",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      }
+    },
+    "/api/brands/reorder": {
+      "patch": {
+        "operationId": "BrandsController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderBrandsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      }
+    },
+    "/api/brands/{id}": {
+      "patch": {
+        "operationId": "BrandsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      },
+      "delete": {
+        "operationId": "BrandsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Brands"
+        ]
+      }
+    },
+    "/api/roles/seed": {
+      "post": {
+        "operationId": "RolesController_seed",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/roles": {
+      "post": {
+        "operationId": "RolesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Roles"
+        ]
+      },
+      "get": {
+        "operationId": "RolesController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Texto de búsqueda para filtrar",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isSystem",
+            "required": false,
+            "in": "query",
+            "description": "Filtra si el rol es del sistema o no",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "order",
+            "required": false,
+            "in": "query",
+            "description": "Orden de los resultados (ASC o DESC)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Campo por el cual ordenar los resultados",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "name",
+                "slug",
+                "isSystem",
+                "createdAt",
+                "updatedAt"
+              ]
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "description": "Indica si se deben incluir registros eliminados (soft delete)",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/roles/{id}": {
+      "get": {
+        "operationId": "RolesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Roles"
+        ]
+      },
+      "patch": {
+        "operationId": "RolesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Roles"
+        ]
+      },
+      "delete": {
+        "operationId": "RolesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Roles"
+        ]
+      }
+    },
+    "/api/permissions/seed": {
+      "post": {
+        "operationId": "PermissionsController_seedPermissions",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Permissions"
+        ]
+      }
+    },
+    "/api/permissions": {
+      "get": {
+        "operationId": "PermissionsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Permissions"
+        ]
+      }
+    },
+    "/api/permissions/by-slugs": {
+      "post": {
+        "operationId": "PermissionsController_findBySlugs",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Permissions"
+        ]
+      }
+    },
+    "/api/permissions/{term}": {
+      "get": {
+        "operationId": "PermissionsController_findOne",
+        "parameters": [
+          {
+            "name": "term",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Permissions"
+        ]
+      }
+    },
+    "/api/favorites": {
+      "get": {
+        "operationId": "FavoritesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/favorites/ids": {
+      "get": {
+        "operationId": "FavoritesController_getFavoriteIds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/favorites/check/{productId}": {
+      "get": {
+        "operationId": "FavoritesController_checkFavorite",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/favorites/count": {
+      "get": {
+        "operationId": "FavoritesController_countFavorites",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/favorites/{productId}": {
+      "post": {
+        "operationId": "FavoritesController_addToFavorites",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      },
+      "delete": {
+        "operationId": "FavoritesController_removeFromFavorites",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/cart": {
+      "get": {
+        "operationId": "CartsController_getCart",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/{id}": {
+      "get": {
+        "operationId": "CartsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/items": {
+      "post": {
+        "operationId": "CartsController_addItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/{cartId}/items/{itemId}": {
+      "patch": {
+        "operationId": "CartsController_updateItemQuantity",
+        "parameters": [
+          {
+            "name": "cartId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      },
+      "delete": {
+        "operationId": "CartsController_removeItem",
+        "parameters": [
+          {
+            "name": "cartId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/{cartId}": {
+      "delete": {
+        "operationId": "CartsController_clearCart",
+        "parameters": [
+          {
+            "name": "cartId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/{cartId}/count": {
+      "get": {
+        "operationId": "CartsController_countItems",
+        "parameters": [
+          {
+            "name": "cartId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/{cartId}/total": {
+      "get": {
+        "operationId": "CartsController_calculateTotal",
+        "parameters": [
+          {
+            "name": "cartId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/cart/merge": {
+      "post": {
+        "operationId": "CartsController_mergeCarts",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Carts"
+        ]
+      }
+    },
+    "/api/banners": {
+      "post": {
+        "operationId": "BannersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBannerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      },
+      "get": {
+        "operationId": "BannersController_findAll",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a devolver (límite de resultados)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "Cantidad de registros a omitir desde el inicio (offset)",
+            "schema": {
+              "example": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filtrar por estado activo",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Texto de búsqueda (título/descripción)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "showDeleted",
+            "required": false,
+            "in": "query",
+            "description": "Mostrar banners eliminados",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      }
+    },
+    "/api/banners/reorder": {
+      "patch": {
+        "operationId": "BannersController_reorder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderBannersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      }
+    },
+    "/api/banners/{id}": {
+      "get": {
+        "operationId": "BannersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      },
+      "patch": {
+        "operationId": "BannersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBannerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      },
+      "delete": {
+        "operationId": "BannersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Banners"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Afer Bolivia API",
+    "description": "Afer Bolivia API description",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token"
+      }
+    },
+    "schemas": {
+      "CreateProductImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "order": {
+            "type": "number",
+            "description": "Orden"
+          }
+        },
+        "required": [
+          "url",
+          "order"
+        ]
+      },
+      "CreateProductSpecificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "group": {
+            "type": "string",
+            "description": "Grupo"
+          },
+          "descriptionSpecifications": {
+            "type": "string",
+            "description": "Descripción de especificaciones"
+          },
+          "order": {
+            "type": "number",
+            "description": "Orden"
+          }
+        },
+        "required": [
+          "group",
+          "descriptionSpecifications",
+          "order"
+        ]
+      },
+      "CreateProductVideoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID"
+          },
+          "url": {
+            "type": "string",
+            "description": "URL"
+          },
+          "order": {
+            "type": "number",
+            "description": "Orden"
+          }
+        },
+        "required": [
+          "url",
+          "order"
+        ]
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Título"
+          },
+          "sku": {
+            "type": "string",
+            "description": "SKU"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug"
+          },
+          "price": {
+            "type": "string",
+            "description": "Precio"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Indica si es destacado"
+          },
+          "isTrending": {
+            "type": "boolean",
+            "description": "Indica si es tendencia"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "Indica si es nuevo"
+          },
+          "specificationsSummary": {
+            "type": "string",
+            "description": "Resumen de especificaciones"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción"
+          },
+          "features": {
+            "type": "string",
+            "description": "Características"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado",
+            "enum": [
+              "active",
+              "inactive",
+              "deprecated"
+            ]
+          },
+          "minStock": {
+            "type": "number",
+            "description": "Stock mínimo"
+          },
+          "maxStock": {
+            "type": "number",
+            "description": "Stock máximo"
+          },
+          "currentStock": {
+            "type": "number",
+            "description": "Stock actual"
+          },
+          "warrantyMonths": {
+            "type": "number",
+            "description": "Meses de garantía"
+          },
+          "warrantyDescription": {
+            "type": "string",
+            "description": "Descripción de garantía"
+          },
+          "images": {
+            "description": "Lista de imágenes. Comportamiento: \n- No envías: No se tocan las imágenes.\n- []: Se eliminan TODAS.\n- [con IDs]: Se mantienen/actualizan solo esas, el resto se elimina.\n- [sin IDs]: Se crean todas como nuevas.\n- [mix]: Con ID = mantener/actualizar, sin ID = crear, las que faltan = eliminar.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateProductImageDto"
+            }
+          },
+          "specifications": {
+            "description": "Lista de especificaciones. Comportamiento: \n- No envías: No se tocan las especificaciones.\n- []: Se eliminan TODAS.\n- [con IDs]: Se mantienen/actualizan solo esas, el resto se elimina.\n- [sin IDs]: Se crean todas como nuevas.\n- [mix]: Con ID = mantener/actualizar, sin ID = crear, las que faltan = eliminar.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateProductSpecificationDto"
+            }
+          },
+          "categoryIds": {
+            "description": "Lista de IDs de categorías",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brandId": {
+            "type": "string",
+            "description": "ID de la marca"
+          },
+          "videos": {
+            "description": "Lista de videos. Comportamiento: \n- No envías: No se tocan los videos.\n- []: Se eliminan TODAS.\n- [con IDs]: Se mantienen/actualizan solo esas, el resto se elimina.\n- [sin IDs]: Se crean todas como nuevas.\n- [mix]: Con ID = mantener/actualizar, sin ID = crear, las que faltan = eliminar.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateProductVideoDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "sku",
+          "price",
+          "description",
+          "features",
+          "categoryIds",
+          "brandId"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Correo electrónico"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña"
+          },
+          "fullName": {
+            "type": "string",
+            "description": "Nombre completo"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Número de teléfono"
+          },
+          "gender": {
+            "type": "string",
+            "description": "Género",
+            "enum": [
+              "male",
+              "female",
+              "undefined"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "fullName"
+        ]
+      },
+      "LoginUserDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Correo electrónico del usuario (se normaliza a minúsculas y sin espacios)",
+            "example": "usuario@ejemplo.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "Contraseña del usuario (entre 6 y 50 caracteres)",
+            "example": "password123"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "ExchangeGoogleCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código temporal de un solo uso generado por /auth/google/callback",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "ResendVerificationDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Correo electrónico al que se reenviará la verificación (se normaliza a minúsculas y sin espacios)",
+            "example": "usuario@ejemplo.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Correo electrónico del usuario (se normaliza a minúsculas y sin espacios)",
+            "example": "usuario@ejemplo.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Token de verificación enviado al usuario para restablecer la contraseña",
+            "example": "token-ejemplo-123456"
+          },
+          "password": {
+            "type": "string",
+            "description": "Nueva contraseña del usuario (entre 6 y 50 caracteres, debe incluir al menos una mayúscula, una minúscula y un número)",
+            "example": "Password123"
+          }
+        },
+        "required": [
+          "token",
+          "password"
+        ]
+      },
+      "UpdatePasswordDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Contraseña actual del usuario",
+            "example": "Password123"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "Nueva contraseña (entre 6 y 50 caracteres, debe incluir al menos una mayúscula, una minúscula y un número)",
+            "example": "NewPassword123"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "description": "Nombre completo"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Número de teléfono"
+          },
+          "gender": {
+            "type": "string",
+            "description": "Género",
+            "enum": [
+              "male",
+              "female",
+              "undefined"
+            ]
+          }
+        }
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "description": "Nombre completo"
+          },
+          "phone": {
+            "type": "string",
+            "description": "Número de teléfono"
+          },
+          "gender": {
+            "type": "string",
+            "description": "Género",
+            "enum": [
+              "male",
+              "female",
+              "undefined"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "description": "Correo electrónico"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado del usuario",
+            "enum": [
+              "active",
+              "inactive",
+              "blocked"
+            ]
+          }
+        }
+      },
+      "PermissionAccessDto": {
+        "type": "object",
+        "properties": {
+          "permissionId": {
+            "type": "string",
+            "description": "ID del permiso"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de expiración del permiso"
+          }
+        },
+        "required": [
+          "permissionId"
+        ]
+      },
+      "UpdateUserAccessDto": {
+        "type": "object",
+        "properties": {
+          "rolesIds": {
+            "description": "Lista de IDs de roles",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
+            "description": "Lista de permisos con fecha de expiración opcional",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PermissionAccessDto"
+            }
+          }
+        }
+      },
+      "CreateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Electrónica"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug es opcional se tomara el nombre si no se proporciona"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción",
+            "example": "Descripción de la categoría"
+          },
+          "image": {
+            "type": "string",
+            "description": "Imagen",
+            "example": "https://example.com/image.jpg"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado",
+            "enum": [
+              "active",
+              "inactive",
+              "deprecated"
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Indica si es destacado",
+            "example": "false"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "ID de la categoría padre"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ReorderCategoriesDto": {
+        "type": "object",
+        "properties": {
+          "categoryIds": {
+            "description": "Lista de IDs de categorías",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "categoryIds"
+        ]
+      },
+      "UpdateCategoryDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre",
+            "example": "Electrónica"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug es opcional se tomara el nombre si no se proporciona"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción",
+            "example": "Descripción de la categoría"
+          },
+          "image": {
+            "type": "string",
+            "description": "Imagen",
+            "example": "https://example.com/image.jpg"
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado",
+            "enum": [
+              "active",
+              "inactive",
+              "deprecated"
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Indica si es destacado",
+            "example": "false"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "ID de la categoría padre"
+          }
+        }
+      },
+      "CreateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre de la marca",
+            "example": "Marca Ejemplo"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug único de la marca (identificador para URLs). Si no se envía, puede generarse automáticamente",
+            "example": "marca-ejemplo"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción opcional de la marca",
+            "example": "Descripción genérica de la marca"
+          },
+          "image": {
+            "type": "string",
+            "description": "URL de la imagen representativa",
+            "example": "https://example.com/image.png"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Indica si la marca es destacada",
+            "example": false
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado general del registro",
+            "enum": [
+              "active",
+              "inactive",
+              "deprecated"
+            ],
+            "example": "active"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ReorderBrandsDto": {
+        "type": "object",
+        "properties": {
+          "brandIds": {
+            "description": "Lista de IDs de marcas",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "brandIds"
+        ]
+      },
+      "UpdateBrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre de la marca",
+            "example": "Marca Ejemplo"
+          },
+          "slug": {
+            "type": "string",
+            "description": "Slug único de la marca (identificador para URLs). Si no se envía, puede generarse automáticamente",
+            "example": "marca-ejemplo"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción opcional de la marca",
+            "example": "Descripción genérica de la marca"
+          },
+          "image": {
+            "type": "string",
+            "description": "URL de la imagen representativa",
+            "example": "https://example.com/image.png"
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "description": "Indica si la marca es destacada",
+            "example": false
+          },
+          "status": {
+            "type": "string",
+            "description": "Estado general del registro",
+            "enum": [
+              "active",
+              "inactive",
+              "deprecated"
+            ],
+            "example": "active"
+          }
+        }
+      },
+      "CreateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre del rol",
+            "example": "Rol Ejemplo"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción del rol",
+            "example": "Descripción genérica del rol dentro del sistema"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Indica si el rol está activo",
+            "example": true
+          },
+          "permissionIds": {
+            "description": "Lista de IDs de permisos asociados al rol",
+            "example": [
+              "uuid-ejemplo-1",
+              "uuid-ejemplo-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissionSlugs": {
+            "description": "Lista de slugs de permisos válidos del sistema (según configuración interna)",
+            "example": [
+              "brands.create",
+              "brands.read"
+            ],
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description"
+        ]
+      },
+      "UpdateRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nombre del rol",
+            "example": "Rol Ejemplo"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción del rol",
+            "example": "Descripción genérica del rol dentro del sistema"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Indica si el rol está activo",
+            "example": true
+          },
+          "permissionIds": {
+            "description": "Lista de IDs de permisos",
+            "example": [
+              "uuid-ejemplo-1",
+              "uuid-ejemplo-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissionSlugs": {
+            "description": "Lista de slugs de permisos",
+            "example": [
+              "brands.create",
+              "brands.read"
+            ],
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "ID del producto"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Cantidad"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "UpdateCartItemDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "description": "Cantidad"
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "CreateBannerDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Título"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción"
+          },
+          "image": {
+            "type": "string",
+            "description": "Imagen"
+          },
+          "ctaLabel": {
+            "type": "string",
+            "description": "Texto del botón"
+          },
+          "ctaUrl": {
+            "type": "string",
+            "description": "URL del botón"
+          },
+          "order": {
+            "type": "number",
+            "description": "Orden"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Indica si está activo"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de inicio"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de fin"
+          },
+          "categoriesIds": {
+            "description": "Lista de categorías",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "productsIds": {
+            "description": "Lista de productos",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brandsIds": {
+            "description": "Lista de marcas",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "image"
+        ]
+      },
+      "ReorderBannersDto": {
+        "type": "object",
+        "properties": {
+          "bannerIds": {
+            "description": "Lista ordenada de IDs de banners para establecer el nuevo orden",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "bannerIds"
+        ]
+      },
+      "UpdateBannerDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Título"
+          },
+          "description": {
+            "type": "string",
+            "description": "Descripción"
+          },
+          "image": {
+            "type": "string",
+            "description": "Imagen"
+          },
+          "ctaLabel": {
+            "type": "string",
+            "description": "Texto del botón"
+          },
+          "ctaUrl": {
+            "type": "string",
+            "description": "URL del botón"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Indica si está activo"
+          },
+          "startsAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de inicio"
+          },
+          "endsAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Fecha de fin"
+          },
+          "categoriesIds": {
+            "description": "Lista de categorías",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "productsIds": {
+            "description": "Lista de productos",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brandsIds": {
+            "description": "Lista de marcas",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
